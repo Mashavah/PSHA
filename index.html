@@ -8,845 +8,1027 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f1114;
+  --paper:#f5f2ec;
+  --accent:#20B6C4;
+  --accent-dark:#1a99a6;
+  --accent-light:#5dcdd8;
+  --muted:#7a7672;
+  --border:#d8d4cc;
+  --white:#ffffff;
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);overflow-x:hidden}
 
-  :root {
-    --ink: #0f1114;
-    --paper: #f5f2ec;
-    --accent: #20B6C4;
-    --accent-light: #5dcdd8;
-    --muted: #7a7672;
-    --border: #d8d4cc;
-    --white: #ffffff;
-    --serif: 'Instrument Serif', Georgia, serif;
-    --sans: 'DM Sans', sans-serif;
-  }
+/* PAGE TRANSITIONS */
+.page{display:none;animation:fadeIn .35s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
-  html { scroll-behavior: smooth; }
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 56px;height:72px;background:var(--paper);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+nav.scrolled{box-shadow:0 4px 32px rgba(0,0,0,.07)}
+.logo{font-family:var(--serif);font-size:1.45rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-badge{width:36px;height:36px;background:var(--accent);border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+.logo-badge svg{width:18px;height:18px;fill:white}
+.nav-links{display:flex;gap:8px;list-style:none;align-items:center}
+.nav-links li a,.nav-links li button{font-size:.82rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-decoration:none;background:none;border:none;cursor:pointer;padding:8px 14px;border-radius:8px;transition:color .2s,background .2s;font-family:var(--sans)}
+.nav-links li a:hover,.nav-links li button:hover{color:var(--ink);background:rgba(0,0,0,.04)}
+.nav-links li a.active,.nav-links li button.active{color:var(--accent)}
+.nav-cta{background:var(--ink)!important;color:var(--white)!important;border-radius:100px!important;font-weight:600!important}
+.nav-cta:hover{background:var(--accent)!important;color:var(--white)!important}
+.nav-sub{position:relative}
+.nav-dropdown{display:none;position:absolute;top:calc(100% + 8px);left:0;background:var(--white);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.1);padding:8px;min-width:160px;z-index:300}
+.nav-sub:hover .nav-dropdown{display:block}
+.nav-dropdown button{display:block;width:100%;text-align:left;padding:10px 16px;font-size:.82rem;font-weight:500;color:var(--ink);background:none;border:none;cursor:pointer;border-radius:8px;font-family:var(--sans);letter-spacing:.04em;text-transform:uppercase;transition:background .2s}
+.nav-dropdown button:hover{background:var(--paper)}
 
-  body {
-    font-family: var(--sans);
-    background: var(--paper);
-    color: var(--ink);
-    overflow-x: hidden;
-  }
+/* MOBILE NAV TOGGLE */
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+.hamburger span{display:block;width:24px;height:2px;background:var(--ink);border-radius:2px;transition:all .3s}
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--paper);z-index:190;padding:100px 32px 32px;flex-direction:column;gap:8px}
+.mobile-menu.open{display:flex}
+.mobile-menu button{font-family:var(--sans);font-size:1.1rem;font-weight:500;background:none;border:none;cursor:pointer;padding:16px 0;border-bottom:1px solid var(--border);text-align:left;color:var(--ink);letter-spacing:.02em}
 
-  /* ── NAV ── */
-  nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 48px;
-    height: 72px;
-    background: var(--paper);
-    border-bottom: 1px solid var(--border);
-    transition: box-shadow .3s;
-  }
-  nav.scrolled { box-shadow: 0 4px 32px rgba(0,0,0,.07); }
+/* UTILITIES */
+.btn-primary{background:var(--accent);color:var(--white);padding:14px 32px;border-radius:100px;font-weight:600;font-size:.88rem;text-decoration:none;letter-spacing:.02em;transition:background .2s,transform .15s;display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:var(--sans)}
+.btn-primary:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.btn-ghost{color:var(--ink);padding:14px 32px;border-radius:100px;font-weight:500;font-size:.88rem;text-decoration:none;border:1.5px solid var(--border);transition:border-color .2s,transform .15s;display:inline-flex;align-items:center;gap:8px;background:none;cursor:pointer;font-family:var(--sans)}
+.btn-ghost:hover{border-color:var(--ink);transform:translateY(-1px)}
+.section-label{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.section-h2{font-family:var(--serif);font-size:clamp(1.8rem,3.5vw,3rem);line-height:1.1;letter-spacing:-.02em;margin-bottom:20px}
+.section-body{font-size:1rem;line-height:1.75;color:var(--muted)}
+.fade-up{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+.page-hero{padding:140px 64px 80px;background:var(--ink);color:var(--white)}
+.page-hero .section-label{color:var(--accent-light)}
+.page-hero h1{font-family:var(--serif);font-size:clamp(2.5rem,5vw,4.5rem);line-height:1.05;letter-spacing:-.025em;max-width:700px}
+.page-hero p{font-size:1.05rem;line-height:1.75;color:rgba(255,255,255,.6);max-width:560px;margin-top:20px}
+.content-section{padding:80px 64px}
 
-  .logo {
-    font-family: var(--serif);
-    font-size: 1.5rem;
-    letter-spacing: -.01em;
-    color: var(--ink);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .logo-badge {
-    width: 36px; height: 36px;
-    background: var(--accent);
-    border-radius: 6px;
-    display: grid; place-items: center;
-    flex-shrink: 0;
-  }
-  .logo-badge svg { width: 20px; height: 20px; fill: white; }
+/* ─── HOME PAGE ─── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;padding-top:72px}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:80px 64px}
+.hero-eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:28px;display:flex;align-items:center;gap:12px}
+.hero-eyebrow::before{content:'';display:block;width:32px;height:2px;background:var(--accent)}
+.hero-h1{font-family:var(--serif);font-size:clamp(2.8rem,4.5vw,4.8rem);line-height:1.05;letter-spacing:-.025em;margin-bottom:28px}
+.hero-h1 em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:1rem;line-height:1.75;color:var(--muted);max-width:480px;margin-bottom:48px}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap}
+.hero-right{position:relative;overflow:hidden;background:var(--ink)}
+.hero-img-grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.hero-img-grid div{background-size:cover;background-position:center;filter:brightness(.7) saturate(.9);transition:filter .4s}
+.hero-img-grid div:hover{filter:brightness(.88) saturate(1)}
+.img1{background-image:url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=600&q=80');grid-row:span 2}
+.img2{background-image:url('https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&q=80')}
+.img3{background-image:url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&q=80')}
+.hero-stats{position:absolute;bottom:40px;left:40px;display:flex;gap:32px}
+.stat{color:white}
+.stat-num{font-family:var(--serif);font-size:2.2rem;line-height:1;letter-spacing:-.02em}
+.stat-label{font-size:.7rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-top:4px}
+.stat-div{width:1px;background:rgba(255,255,255,.2);align-self:stretch}
 
-  .nav-links {
-    display: flex;
-    gap: 36px;
-    list-style: none;
-  }
-  .nav-links a {
-    font-size: .85rem;
-    font-weight: 500;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color .2s;
-  }
-  .nav-links a:hover { color: var(--ink); }
-  .nav-links a.active { color: var(--accent); }
+/* MARQUEE */
+.marquee-bar{background:var(--accent);padding:13px 0;overflow:hidden;white-space:nowrap}
+.marquee-inner{display:inline-block;animation:marquee 30s linear infinite;font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+.marquee-inner span{margin:0 36px;opacity:.55}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
-  .nav-cta {
-    background: var(--ink);
-    color: var(--white) !important;
-    padding: 10px 22px;
-    border-radius: 100px;
-    font-weight: 600 !important;
-    transition: background .2s !important;
-  }
-  .nav-cta:hover { background: var(--accent) !important; color: var(--white) !important; }
+/* MISSION */
+.mission{background:var(--ink);color:var(--white);display:grid;grid-template-columns:1fr 1fr}
+.mission-left{padding:100px 64px;display:flex;flex-direction:column;justify-content:center}
+.mission-left .section-label{color:var(--accent-light)}
+.mission-left .section-h2{color:var(--white)}
+.mission-left .section-body{color:rgba(255,255,255,.58);max-width:440px}
+.mission-right{border-left:1px solid rgba(255,255,255,.1)}
+.mission-card{padding:48px;border-bottom:1px solid rgba(255,255,255,.09);transition:background .3s}
+.mission-card:last-child{border-bottom:none}
+.mission-card:hover{background:rgba(255,255,255,.03)}
+.mission-icon{width:44px;height:44px;background:rgba(32,182,196,.18);border-radius:10px;display:grid;place-items:center;margin-bottom:20px}
+.mission-icon svg{width:22px;height:22px;stroke:var(--accent-light);fill:none;stroke-width:1.8}
+.mission-card h3{font-family:var(--serif);font-size:1.3rem;color:var(--white);margin-bottom:10px;font-weight:400}
+.mission-card p{font-size:.9rem;line-height:1.7;color:rgba(255,255,255,.52)}
 
-  /* ── HERO ── */
-  .hero {
-    min-height: 100vh;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding-top: 72px;
-  }
-  .hero-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 80px 64px 80px 64px;
-    position: relative;
-    z-index: 1;
-  }
-  .hero-eyebrow {
-    font-size: .75rem;
-    font-weight: 600;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 28px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .hero-eyebrow::before {
-    content: '';
-    display: block;
-    width: 32px; height: 2px;
-    background: var(--accent);
-  }
-  .hero-h1 {
-    font-family: var(--serif);
-    font-size: clamp(3rem, 5vw, 5rem);
-    line-height: 1.05;
-    letter-spacing: -.02em;
-    margin-bottom: 28px;
-    color: var(--ink);
-  }
-  .hero-h1 em {
-    font-style: italic;
-    color: var(--accent);
-  }
-  .hero-sub {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: var(--muted);
-    max-width: 480px;
-    margin-bottom: 48px;
-  }
-  .hero-actions {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .btn-primary {
-    background: var(--accent);
-    color: var(--white);
-    padding: 14px 32px;
-    border-radius: 100px;
-    font-weight: 600;
-    font-size: .9rem;
-    text-decoration: none;
-    letter-spacing: .02em;
-    transition: background .2s, transform .15s;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .btn-primary:hover { background: #1a99a6; transform: translateY(-1px); }
-  .btn-ghost {
-    color: var(--ink);
-    padding: 14px 32px;
-    border-radius: 100px;
-    font-weight: 500;
-    font-size: .9rem;
-    text-decoration: none;
-    border: 1.5px solid var(--border);
-    transition: border-color .2s, transform .15s;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .btn-ghost:hover { border-color: var(--ink); transform: translateY(-1px); }
+/* PILLARS */
+.pillars-wrap{padding:100px 64px;background:var(--paper)}
+.pillars-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px}
+.pillars-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.pillar-card{background:var(--white);padding:44px 32px;border:1px solid var(--border);position:relative;overflow:hidden;transition:border-color .3s,transform .2s;cursor:default}
+.pillar-card::before{content:attr(data-n);position:absolute;top:16px;right:20px;font-family:var(--serif);font-size:4.5rem;color:var(--border);line-height:1;transition:color .3s;pointer-events:none}
+.pillar-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+.pillar-card:hover::before{color:rgba(32,182,196,.12)}
+.pillar-icon{width:48px;height:48px;background:var(--paper);border-radius:12px;display:grid;place-items:center;margin-bottom:24px}
+.pillar-icon svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:1.8}
+.pillar-card h3{font-family:var(--serif);font-size:1.2rem;margin-bottom:10px;font-weight:400}
+.pillar-card p{font-size:.87rem;line-height:1.7;color:var(--muted)}
+.pillar-link{display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:.78rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);background:none;border:none;cursor:pointer;transition:gap .2s;font-family:var(--sans);padding:0}
+.pillar-link:hover{gap:10px}
 
-  .hero-right {
-    position: relative;
-    overflow: hidden;
-    background: var(--ink);
-  }
-  .hero-img-grid {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-  }
-  .hero-img-grid div {
-    background-size: cover;
-    background-position: center;
-    filter: brightness(.75) saturate(.9);
-    transition: filter .4s;
-  }
-  .hero-img-grid div:hover { filter: brightness(.9) saturate(1); }
-  .hero-img-1 { background-image: url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=600&q=80'); grid-row: span 2; }
-  .hero-img-2 { background-image: url('https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&q=80'); }
-  .hero-img-3 { background-image: url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&q=80'); }
+/* ABOUT STRIP */
+.about-strip{display:grid;grid-template-columns:1fr 1fr;min-height:500px}
+.about-img{background:url('https://images.unsplash.com/photo-1571086570979-41099a5f86c3?w=800&q=80') center/cover}
+.about-content{padding:80px 72px;background:#eceae3;display:flex;flex-direction:column;justify-content:center}
 
-  .hero-stats {
-    position: absolute;
-    bottom: 40px;
-    left: 40px;
-    display: flex;
-    gap: 32px;
-  }
-  .stat {
-    color: white;
-    text-align: left;
-  }
-  .stat-num {
-    font-family: var(--serif);
-    font-size: 2.4rem;
-    line-height: 1;
-    font-weight: 400;
-    letter-spacing: -.02em;
-  }
-  .stat-label {
-    font-size: .72rem;
-    font-weight: 500;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    opacity: .65;
-    margin-top: 4px;
-  }
-  .stat-divider { width: 1px; background: rgba(255,255,255,.2); align-self: stretch; }
+/* CTA BANNER */
+.cta-banner{background:var(--accent);padding:80px 64px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:48px}
+.cta-banner h2{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.8rem);color:var(--white);line-height:1.15;letter-spacing:-.02em}
+.cta-banner h2 em{font-style:italic;opacity:.75}
+.btn-white{background:var(--white);color:var(--accent);padding:16px 36px;border-radius:100px;font-weight:700;font-size:.88rem;text-decoration:none;white-space:nowrap;letter-spacing:.03em;transition:transform .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:var(--sans)}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.15)}
 
-  /* ── MARQUEE ── */
-  .marquee-bar {
-    background: var(--accent);
-    padding: 14px 0;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .marquee-inner {
-    display: inline-block;
-    animation: marquee 28s linear infinite;
-    font-size: .78rem;
-    font-weight: 600;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--white);
-  }
-  .marquee-inner span { margin: 0 40px; opacity: .6; }
-  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+/* ─── ABOUT PAGE ─── */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;padding:80px 64px}
+.about-text h3{font-family:var(--serif);font-size:1.5rem;font-weight:400;margin:40px 0 12px}
+.about-text h3:first-child{margin-top:0}
+.about-text p{font-size:.95rem;line-height:1.8;color:var(--muted);margin-bottom:16px}
+.about-text a.btn-primary{margin-top:16px;text-decoration:none}
+.directors-section{padding:0 64px 80px}
+.directors-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.director-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:32px;transition:border-color .3s,transform .2s}
+.director-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.director-avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);display:grid;place-items:center;margin-bottom:16px;font-family:var(--serif);font-size:1.3rem;color:white}
+.director-card h4{font-family:var(--serif);font-size:1.1rem;font-weight:400;margin-bottom:6px}
+.director-card p{font-size:.83rem;line-height:1.6;color:var(--muted)}
+.norms-strip{background:var(--ink);color:var(--white);padding:72px 64px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.norms-strip .section-h2{color:white}
+.norms-strip .section-body{color:rgba(255,255,255,.58)}
+.norms-img{border-radius:16px;overflow:hidden;height:320px}
+.norms-img img{width:100%;height:100%;object-fit:cover;filter:brightness(.8)}
 
-  /* ── SECTION UTILITIES ── */
-  .section { padding: 100px 64px; }
-  .section-label {
-    font-size: .72rem;
-    font-weight: 600;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 16px;
-  }
-  .section-h2 {
-    font-family: var(--serif);
-    font-size: clamp(2rem, 3.5vw, 3.2rem);
-    line-height: 1.1;
-    letter-spacing: -.02em;
-    margin-bottom: 20px;
-  }
-  .section-body {
-    font-size: 1rem;
-    line-height: 1.75;
-    color: var(--muted);
-    max-width: 560px;
-  }
+/* ─── MEMBERSHIP PAGE ─── */
+.membership-hero-content{max-width:700px}
+.benefits-section{padding:80px 64px}
+.benefits-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px}
+.benefit-item{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:32px;display:flex;gap:20px;transition:border-color .3s,transform .2s}
+.benefit-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.benefit-check{width:40px;height:40px;background:rgba(32,182,196,.1);border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.benefit-check svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:2.5}
+.benefit-item h4{font-family:var(--serif);font-size:1.05rem;font-weight:400;margin-bottom:6px}
+.benefit-item p{font-size:.87rem;line-height:1.65;color:var(--muted)}
+.fees-section{padding:0 64px 80px}
+.fees-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.fee-card{border-radius:20px;padding:44px 36px;border:2px solid var(--border);transition:border-color .3s,transform .2s}
+.fee-card.featured{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.fee-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+.fee-card.featured:hover{border-color:var(--accent-light)}
+.fee-card h3{font-family:var(--serif);font-size:1.4rem;font-weight:400;margin-bottom:10px}
+.fee-card p{font-size:.88rem;line-height:1.7;color:var(--muted);margin-bottom:28px}
+.fee-card.featured p{color:rgba(255,255,255,.55)}
+.fee-card .btn-primary{width:100%;justify-content:center}
+.fee-card .btn-ghost{width:100%;justify-content:center}
 
-  /* ── MISSION SECTION ── */
-  .mission {
-    background: var(--ink);
-    color: var(--white);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-  }
-  .mission-left {
-    padding: 100px 64px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .mission-left .section-label { color: var(--accent-light); }
-  .mission-left .section-h2 { color: var(--white); }
-  .mission-left .section-body { color: rgba(255,255,255,.6); max-width: 440px; }
-  .mission-right {
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    border-left: 1px solid rgba(255,255,255,.1);
-  }
-  .mission-card {
-    padding: 48px;
-    border-bottom: 1px solid rgba(255,255,255,.1);
-    transition: background .3s;
-    cursor: default;
-  }
-  .mission-card:last-child { border-bottom: none; }
-  .mission-card:hover { background: rgba(255,255,255,.04); }
-  .mission-icon {
-    width: 44px; height: 44px;
-    background: rgba(200,82,42,.2);
-    border-radius: 10px;
-    display: grid; place-items: center;
-    margin-bottom: 20px;
-  }
-  .mission-icon svg { width: 22px; height: 22px; stroke: var(--accent-light); fill: none; stroke-width: 1.8; }
-  .mission-card h3 {
-    font-family: var(--serif);
-    font-size: 1.35rem;
-    color: var(--white);
-    margin-bottom: 10px;
-    font-weight: 400;
-  }
-  .mission-card p {
-    font-size: .92rem;
-    line-height: 1.7;
-    color: rgba(255,255,255,.55);
-  }
+/* ─── COMMITTEES PAGE ─── */
+.committees-grid{padding:80px 64px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.committee-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:48px;transition:border-color .3s,box-shadow .3s}
+.committee-card:hover{border-color:var(--accent);box-shadow:0 12px 40px rgba(0,0,0,.07)}
+.committee-card h3{font-family:var(--serif);font-size:1.5rem;font-weight:400;margin-bottom:16px}
+.committee-card>p{font-size:.93rem;line-height:1.75;color:var(--muted);margin-bottom:24px}
+.committee-objectives{margin-top:24px}
+.committee-objectives h4{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.committee-objectives ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.committee-objectives li{display:flex;align-items:flex-start;gap:12px;font-size:.88rem;line-height:1.6;color:var(--muted)}
+.committee-objectives li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:7px}
+.sustainability-strip{background:var(--accent);padding:80px 64px;text-align:center}
+.sustainability-strip h2{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.8rem);color:var(--white);line-height:1.2;max-width:700px;margin:0 auto 24px;letter-spacing:-.02em}
+.sustainability-strip p{font-size:1rem;line-height:1.75;color:rgba(255,255,255,.75);max-width:560px;margin:0 auto 40px}
 
-  /* ── PILLARS ── */
-  .pillars { background: var(--paper); }
-  .pillars-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 64px;
-  }
-  .pillars-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2px;
-  }
-  .pillar-card {
-    background: var(--white);
-    padding: 44px 36px;
-    border: 1px solid var(--border);
-    position: relative;
-    overflow: hidden;
-    transition: border-color .3s, transform .2s;
-    cursor: default;
-  }
-  .pillar-card::before {
-    content: attr(data-num);
-    position: absolute;
-    top: 20px; right: 24px;
-    font-family: var(--serif);
-    font-size: 4.5rem;
-    color: var(--border);
-    line-height: 1;
-    transition: color .3s;
-    pointer-events: none;
-  }
-  .pillar-card:hover { border-color: var(--accent); transform: translateY(-4px); }
-  .pillar-card:hover::before { color: rgba(200,82,42,.12); }
-  .pillar-icon {
-    width: 48px; height: 48px;
-    background: var(--paper);
-    border-radius: 12px;
-    display: grid; place-items: center;
-    margin-bottom: 24px;
-  }
-  .pillar-icon svg { width: 24px; height: 24px; stroke: var(--accent); fill: none; stroke-width: 1.8; }
-  .pillar-card h3 {
-    font-family: var(--serif);
-    font-size: 1.25rem;
-    margin-bottom: 12px;
-    font-weight: 400;
-  }
-  .pillar-card p { font-size: .88rem; line-height: 1.7; color: var(--muted); }
-  .pillar-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 24px;
-    font-size: .82rem;
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--accent);
-    text-decoration: none;
-    transition: gap .2s;
-  }
-  .pillar-link:hover { gap: 10px; }
+/* ─── TRAINING PAGE ─── */
+.training-content{padding:80px 64px;display:grid;grid-template-columns:3fr 2fr;gap:64px;align-items:start}
+.training-text h3{font-family:var(--serif);font-size:1.5rem;font-weight:400;margin:40px 0 12px}
+.training-text h3:first-child{margin-top:0}
+.training-text p{font-size:.95rem;line-height:1.8;color:var(--muted);margin-bottom:12px}
+.training-sidebar{display:flex;flex-direction:column;gap:20px;position:sticky;top:100px}
+.sidebar-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:32px}
+.sidebar-card h4{font-family:var(--serif);font-size:1.1rem;font-weight:400;margin-bottom:10px}
+.sidebar-card p{font-size:.87rem;line-height:1.65;color:var(--muted);margin-bottom:20px}
+.partner-badge{background:var(--paper);border-radius:12px;padding:20px;text-align:center;margin-top:8px}
+.partner-badge p{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0}
+.partner-badge span{display:block;font-family:var(--serif);font-size:1.15rem;color:var(--ink);margin-top:4px;font-weight:400;letter-spacing:0;text-transform:none}
 
-  /* ── ABOUT STRIP ── */
-  .about-strip {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    min-height: 520px;
-  }
-  .about-image {
-    background: url('https://images.unsplash.com/photo-1571086570979-41099a5f86c3?w=800&q=80') center/cover;
-    position: relative;
-  }
-  .about-image::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(15,17,20,.5) 0%, transparent 60%);
-  }
-  .about-content {
-    padding: 80px 72px;
-    background: #f0ece4;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .about-content .section-body { margin-bottom: 36px; }
+/* ─── MEDIA RELEASE PAGE ─── */
+.media-grid{padding:80px 64px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.media-card{background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .3s,transform .2s}
+.media-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.media-thumb{height:200px;background:var(--ink);display:grid;place-items:center;position:relative}
+.media-thumb svg{width:48px;height:48px;stroke:rgba(255,255,255,.4);fill:none;stroke-width:1.5}
+.media-thumb-overlay{position:absolute;inset:0;background:var(--accent);opacity:0;transition:opacity .3s;display:grid;place-items:center}
+.media-card:hover .media-thumb-overlay{opacity:.9}
+.media-thumb-overlay svg{stroke:white;opacity:1}
+.media-card-body{padding:28px}
+.media-card-body .section-label{font-size:.68rem;margin-bottom:10px}
+.media-card-body h3{font-family:var(--serif);font-size:1.15rem;font-weight:400;margin-bottom:8px;line-height:1.35}
+.media-card-body p{font-size:.86rem;line-height:1.65;color:var(--muted)}
+.media-statement{padding:0 64px 80px}
+.media-statement-box{background:var(--ink);border-radius:20px;padding:56px;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
+.quote-icon{width:64px;height:64px;background:rgba(32,182,196,.15);border-radius:16px;display:grid;place-items:center;flex-shrink:0}
+.quote-icon svg{width:32px;height:32px;stroke:var(--accent-light);fill:none;stroke-width:1.5}
+.media-statement-box p{font-family:var(--serif);font-size:1.35rem;line-height:1.6;color:rgba(255,255,255,.85);font-style:italic;letter-spacing:-.01em}
 
-  /* ── MEMBERSHIP ── */
-  .membership {
-    padding: 100px 64px;
-    background: var(--white);
-    text-align: center;
-  }
-  .membership .section-h2 { margin: 0 auto 16px; }
-  .membership .section-body { margin: 0 auto 56px; text-align: center; max-width: 520px; }
-  .membership-cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-  .mem-card {
-    background: var(--paper);
-    border: 1.5px solid var(--border);
-    border-radius: 16px;
-    padding: 44px 32px;
-    text-align: left;
-    transition: border-color .3s, transform .2s, box-shadow .3s;
-    cursor: default;
-  }
-  .mem-card.featured {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--white);
-  }
-  .mem-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,.08); }
-  .mem-card.featured:hover { border-color: var(--accent); }
-  .mem-icon {
-    width: 52px; height: 52px;
-    border-radius: 12px;
-    background: rgba(200,82,42,.12);
-    display: grid; place-items: center;
-    margin-bottom: 24px;
-  }
-  .featured .mem-icon { background: rgba(255,255,255,.1); }
-  .mem-icon svg { width: 26px; height: 26px; stroke: var(--accent); fill: none; stroke-width: 1.8; }
-  .featured .mem-icon svg { stroke: var(--accent-light); }
-  .mem-card h3 {
-    font-family: var(--serif);
-    font-size: 1.3rem;
-    margin-bottom: 12px;
-    font-weight: 400;
-  }
-  .mem-card p { font-size: .88rem; line-height: 1.7; color: var(--muted); }
-  .featured p { color: rgba(255,255,255,.55); }
-  .mem-card a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 28px;
-    font-size: .82rem;
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--accent);
-    text-decoration: none;
-    transition: gap .2s;
-  }
-  .featured a { color: var(--accent-light); }
-  .mem-card a:hover { gap: 10px; }
+/* ─── CONTACT PAGE ─── */
+.contact-layout{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 72px);padding-top:72px}
+.contact-left{background:var(--ink);color:var(--white);padding:80px 64px;display:flex;flex-direction:column;justify-content:center}
+.contact-left .section-label{color:var(--accent-light)}
+.contact-left h2{font-family:var(--serif);font-size:clamp(2rem,4vw,3.5rem);color:white;line-height:1.1;letter-spacing:-.025em;margin-bottom:40px}
+.contact-detail{display:flex;align-items:flex-start;gap:20px;margin-bottom:32px}
+.contact-icon{width:44px;height:44px;background:rgba(32,182,196,.15);border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.contact-icon svg{width:22px;height:22px;stroke:var(--accent-light);fill:none;stroke-width:1.8}
+.contact-detail h4{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-light);margin-bottom:6px}
+.contact-detail p,.contact-detail a{font-size:.95rem;line-height:1.7;color:rgba(255,255,255,.65);text-decoration:none}
+.contact-detail a:hover{color:white}
+.contact-right{padding:80px 64px;display:flex;flex-direction:column;justify-content:center}
+.contact-right h3{font-family:var(--serif);font-size:1.8rem;font-weight:400;margin-bottom:32px}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:14px 18px;border:1.5px solid var(--border);border-radius:10px;font-family:var(--sans);font-size:.93rem;color:var(--ink);background:var(--white);transition:border-color .2s,box-shadow .2s;outline:none}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(32,182,196,.12)}
+.form-group textarea{resize:vertical;min-height:120px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-success{display:none;background:rgba(32,182,196,.1);border:1px solid var(--accent);border-radius:12px;padding:20px 24px;color:var(--accent-dark);font-size:.93rem;font-weight:500;margin-top:16px}
 
-  /* ── CTA BANNER ── */
-  .cta-banner {
-    background: var(--accent);
-    padding: 80px 64px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 48px;
-  }
-  .cta-banner h2 {
-    font-family: var(--serif);
-    font-size: clamp(1.8rem, 3vw, 2.8rem);
-    color: var(--white);
-    line-height: 1.15;
-    letter-spacing: -.02em;
-  }
-  .cta-banner h2 em { font-style: italic; opacity: .75; }
-  .btn-white {
-    background: var(--white);
-    color: var(--accent);
-    padding: 16px 36px;
-    border-radius: 100px;
-    font-weight: 700;
-    font-size: .9rem;
-    text-decoration: none;
-    white-space: nowrap;
-    letter-spacing: .03em;
-    transition: transform .2s, box-shadow .2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+/* FOOTER */
+footer{background:var(--ink);color:rgba(255,255,255,.5);padding:64px 64px 40px}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:32px}
+.footer-brand .logo{color:var(--white);margin-bottom:16px;display:inline-flex}
+.footer-brand p{font-size:.87rem;line-height:1.7;max-width:240px}
+.footer-col h4{font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--white);margin-bottom:18px}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:10px}
+.footer-col ul button{color:rgba(255,255,255,.5);background:none;border:none;cursor:pointer;font-size:.87rem;transition:color .2s;font-family:var(--sans);padding:0;text-align:left}
+.footer-col ul button:hover{color:var(--white)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;font-size:.8rem}
+.linkedin-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);padding:10px 18px;border-radius:100px;font-size:.82rem;font-weight:500;border:none;cursor:pointer;transition:background .2s;font-family:var(--sans);text-decoration:none;margin-top:24px}
+.linkedin-btn:hover{background:rgba(255,255,255,.15);color:white}
+.linkedin-btn svg{width:16px;height:16px;fill:currentColor}
 
-  /* ── FOOTER ── */
-  footer {
-    background: var(--ink);
-    color: rgba(255,255,255,.55);
-    padding: 64px 64px 40px;
-  }
-  .footer-grid {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr 1fr;
-    gap: 48px;
-    padding-bottom: 48px;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    margin-bottom: 32px;
-  }
-  .footer-brand .logo { color: var(--white); margin-bottom: 16px; display: inline-flex; }
-  .footer-brand p { font-size: .87rem; line-height: 1.7; max-width: 240px; }
-  .footer-col h4 {
-    font-size: .7rem;
-    font-weight: 600;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--white);
-    margin-bottom: 18px;
-  }
-  .footer-col ul { list-style: none; }
-  .footer-col ul li { margin-bottom: 10px; }
-  .footer-col ul a {
-    color: rgba(255,255,255,.5);
-    text-decoration: none;
-    font-size: .87rem;
-    transition: color .2s;
-  }
-  .footer-col ul a:hover { color: var(--white); }
-  .footer-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: .8rem;
-  }
-  .footer-bottom a { color: var(--accent-light); text-decoration: none; }
-
-  /* ── ANIMATIONS ── */
-  .fade-up {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity .7s ease, transform .7s ease;
-  }
-  .fade-up.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 900px) {
-    nav { padding: 0 24px; }
-    .nav-links { display: none; }
-    .hero { grid-template-columns: 1fr; }
-    .hero-right { min-height: 360px; }
-    .hero-left { padding: 60px 24px; }
-    .mission { grid-template-columns: 1fr; }
-    .mission-right { border-left: none; border-top: 1px solid rgba(255,255,255,.1); }
-    .pillars-grid { grid-template-columns: 1fr 1fr; }
-    .about-strip { grid-template-columns: 1fr; }
-    .about-image { min-height: 300px; }
-    .about-content { padding: 60px 32px; }
-    .membership-cards { grid-template-columns: 1fr; }
-    .cta-banner { grid-template-columns: 1fr; }
-    .footer-grid { grid-template-columns: 1fr 1fr; }
-    .section { padding: 60px 24px; }
-    .pillars { padding: 60px 24px; }
-    .membership { padding: 60px 24px; }
-    .cta-banner { padding: 60px 24px; }
-    footer { padding: 48px 24px 32px; }
-    .pillars-header { flex-direction: column; gap: 24px; align-items: flex-start; }
-  }
+/* RESPONSIVE */
+@media(max-width:960px){
+  nav{padding:0 24px}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .hero{grid-template-columns:1fr}
+  .hero-right{min-height:340px}
+  .hero-left{padding:60px 24px}
+  .mission{grid-template-columns:1fr}
+  .mission-right{border-left:none;border-top:1px solid rgba(255,255,255,.1)}
+  .pillars-grid{grid-template-columns:1fr 1fr}
+  .about-strip{grid-template-columns:1fr}
+  .about-img{min-height:280px}
+  .about-content{padding:56px 32px}
+  .cta-banner{grid-template-columns:1fr;gap:28px}
+  .pillars-wrap,.content-section{padding:60px 24px}
+  .about-grid,.directors-section,.benefits-section,.fees-section,.committees-grid,.media-grid,.media-statement,.training-content{padding:60px 24px}
+  .about-grid,.committees-grid,.norms-strip,.training-content{grid-template-columns:1fr}
+  .directors-grid,.fees-cards,.benefits-grid{grid-template-columns:1fr}
+  .media-grid{grid-template-columns:1fr}
+  .contact-layout{grid-template-columns:1fr}
+  .contact-left,.contact-right{padding:60px 24px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  footer{padding:48px 24px 32px}
+  .page-hero{padding:120px 24px 60px}
+  .footer-bottom{flex-direction:column;gap:12px;text-align:center}
+  .media-statement-box{grid-template-columns:1fr;gap:24px}
+  .pillars-header{flex-direction:column;gap:20px;align-items:flex-start}
+  .sustainability-strip,.cta-banner{padding:60px 24px}
+  .norms-strip{padding:60px 24px}
+  .form-row{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 
 <!-- NAV -->
 <nav id="navbar">
-  <a class="logo" href="#">
+  <div class="logo" onclick="navigate('home')">
     <div class="logo-badge">
       <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     </div>
     PSHA
-  </a>
+  </div>
   <ul class="nav-links">
-    <li><a href="#" class="active">Home</a></li>
-    <li><a href="#">About Us</a></li>
-    <li><a href="#">Membership</a></li>
-    <li><a href="#">Committees</a></li>
-    <li><a href="#">Resources</a></li>
-    <li><a href="#" class="nav-cta">Contact Us</a></li>
+    <li><button onclick="navigate('home')" class="active" id="nav-home">Home</button></li>
+    <li><button onclick="navigate('about')" id="nav-about">About Us</button></li>
+    <li class="nav-sub">
+      <button onclick="navigate('membership')" id="nav-membership">Membership ▾</button>
+      <div class="nav-dropdown">
+        <button onclick="navigate('membership')">Membership</button>
+        <button onclick="navigate('training')">Training</button>
+      </div>
+    </li>
+    <li><button onclick="navigate('committees')" id="nav-committees">Committees</button></li>
+    <li><button onclick="navigate('media')" id="nav-media">Media Release</button></li>
+    <li><button onclick="navigate('contact')" class="nav-cta" id="nav-contact">Contact Us</button></li>
   </ul>
+  <button class="hamburger" onclick="toggleMobile()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
 </nav>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-left">
-    <div class="hero-eyebrow">Private Student Housing Association</div>
-    <h1 class="hero-h1">Advocating for <em>affordable</em> student housing in South Africa</h1>
-    <p class="hero-sub">An independent, non-profit organisation representing stakeholders in the South African private student accommodation sector — driving meaningful change through advocacy and industry standards.</p>
-    <div class="hero-actions">
-      <a href="#" class="btn-primary">
-        Join PSHA
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </a>
-      <a href="#" class="btn-ghost">
-        Learn More
-      </a>
-    </div>
-  </div>
-  <div class="hero-right">
-    <div class="hero-img-grid">
-      <div class="hero-img-1"></div>
-      <div class="hero-img-2"></div>
-      <div class="hero-img-3"></div>
-    </div>
-    <div class="hero-stats">
-      <div class="stat">
-        <div class="stat-num">9+</div>
-        <div class="stat-label">Years Active</div>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat">
-        <div class="stat-num">SA</div>
-        <div class="stat-label">Nationwide</div>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat">
-        <div class="stat-num">NPC</div>
-        <div class="stat-label">Non-Profit</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MARQUEE -->
-<div class="marquee-bar" aria-hidden="true">
-  <div class="marquee-inner">
-    Affordable Accommodation <span>✦</span> Private Student Housing <span>✦</span> NSFAS Advocacy <span>✦</span> Industry Standards <span>✦</span> Safe Housing <span>✦</span> Higher Education <span>✦</span> Sustainable Investment <span>✦</span> Quality Living <span>✦</span>
-    Affordable Accommodation <span>✦</span> Private Student Housing <span>✦</span> NSFAS Advocacy <span>✦</span> Industry Standards <span>✦</span> Safe Housing <span>✦</span> Higher Education <span>✦</span> Sustainable Investment <span>✦</span> Quality Living <span>✦</span>
-  </div>
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button onclick="navigate('home');toggleMobile()">Home</button>
+  <button onclick="navigate('about');toggleMobile()">About Us</button>
+  <button onclick="navigate('membership');toggleMobile()">Membership</button>
+  <button onclick="navigate('training');toggleMobile()">Training</button>
+  <button onclick="navigate('committees');toggleMobile()">Committees</button>
+  <button onclick="navigate('media');toggleMobile()">Media Release</button>
+  <button onclick="navigate('contact');toggleMobile()">Contact Us</button>
 </div>
 
-<!-- MISSION -->
-<section class="mission">
-  <div class="mission-left fade-up">
-    <div class="section-label">Our Purpose</div>
-    <h2 class="section-h2">The collective voice for student accommodation</h2>
-    <p class="section-body">We strive to be the collective voice for meaningful change in an industry with complex stakeholder relations, including students, tertiary institutions, the Department of Higher Education, NSFAS, municipalities, and private investors.</p>
-  </div>
-  <div class="mission-right">
-    <div class="mission-card fade-up">
-      <div class="mission-icon">
-        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      </div>
-      <h3>Advocacy &amp; Lobbying</h3>
-      <p>Engaging government, institutions and industry bodies to create policy environments that serve both students and providers of quality accommodation.</p>
-    </div>
-    <div class="mission-card fade-up">
-      <div class="mission-icon">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-      </div>
-      <h3>Standards &amp; Accountability</h3>
-      <p>Driving formalisation and quality benchmarks across the sector to ensure students live in safe, well-maintained, and dignified environments.</p>
-    </div>
-  </div>
-</section>
+<!-- ═══════════════════════════════════════ HOME ═══ -->
+<div class="page active" id="page-home">
 
-<!-- PILLARS -->
-<section class="section pillars">
-  <div class="pillars-header">
-    <div>
-      <div class="section-label">What We Do</div>
-      <h2 class="section-h2">Built on four pillars</h2>
-    </div>
-    <a href="#" class="btn-ghost" style="flex-shrink:0;">View All Initiatives</a>
-  </div>
-  <div class="pillars-grid">
-    <div class="pillar-card fade-up" data-num="01">
-      <div class="pillar-icon">
-        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Private Student Housing Association</div>
+      <h1 class="hero-h1">Advocating for <em>affordable</em> student housing in South Africa</h1>
+      <p class="hero-sub">An independent, non-profit organisation representing stakeholders in the South African private student accommodation sector — driving meaningful change through advocacy and industry standards.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="navigate('membership')">Join PSHA <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <button class="btn-ghost" onclick="navigate('about')">Learn More</button>
       </div>
-      <h3>Affordable Accommodation</h3>
-      <p>Challenging structural barriers to make quality student housing financially accessible across all income brackets.</p>
-      <a href="#" class="pillar-link">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
     </div>
-    <div class="pillar-card fade-up" data-num="02">
-      <div class="pillar-icon">
-        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <div class="hero-right">
+      <div class="hero-img-grid">
+        <div class="img1"></div>
+        <div class="img2"></div>
+        <div class="img3"></div>
       </div>
-      <h3>Sustainability</h3>
-      <p>Promoting a balance between affordable, quality housing for students and healthy private sector investment returns.</p>
-      <a href="#" class="pillar-link">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Beds Represented</div></div>
+        <div class="stat-div"></div>
+        <div class="stat"><div class="stat-num">NPC</div><div class="stat-label">Non-Profit</div></div>
+        <div class="stat-div"></div>
+        <div class="stat"><div class="stat-num">SA</div><div class="stat-label">Nationwide</div></div>
+      </div>
     </div>
-    <div class="pillar-card fade-up" data-num="03">
-      <div class="pillar-icon">
-        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-      </div>
-      <h3>Membership</h3>
-      <p>Uniting purpose-built accommodation providers under one credible and influential association for the benefit of the sector.</p>
-      <a href="#" class="pillar-link">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-    </div>
-    <div class="pillar-card fade-up" data-num="04">
-      <div class="pillar-icon">
-        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-      </div>
-      <h3>Training &amp; Committees</h3>
-      <p>Strengthening industry credibility through governance committees and professional development for member organisations.</p>
-      <a href="#" class="pillar-link">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+  </section>
+
+  <div class="marquee-bar" aria-hidden="true">
+    <div class="marquee-inner">
+      Affordable Accommodation <span>✦</span> Private Student Housing <span>✦</span> NSFAS Advocacy <span>✦</span> Industry Standards <span>✦</span> Safe Housing <span>✦</span> Higher Education <span>✦</span> Sustainable Investment <span>✦</span> Quality Living <span>✦</span>
+      Affordable Accommodation <span>✦</span> Private Student Housing <span>✦</span> NSFAS Advocacy <span>✦</span> Industry Standards <span>✦</span> Safe Housing <span>✦</span> Higher Education <span>✦</span> Sustainable Investment <span>✦</span> Quality Living <span>✦</span>
     </div>
   </div>
-</section>
 
-<!-- ABOUT STRIP -->
-<div class="about-strip">
-  <div class="about-image"></div>
-  <div class="about-content fade-up">
-    <div class="section-label">About PSHA</div>
-    <h2 class="section-h2">Solving the student housing shortage</h2>
-    <p class="section-body">At the heart of the Association is our effort to offer a solution to the desperate shortage of student housing in South Africa. We work with all levels of government, higher education institutions, and the private sector to unlock capacity and improve conditions for students across the country.</p>
-    <div style="margin-top:36px;">
-      <a href="#" class="btn-primary">About Us <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+  <section class="mission">
+    <div class="mission-left fade-up">
+      <div class="section-label">Our Purpose</div>
+      <h2 class="section-h2">The collective voice for student accommodation</h2>
+      <p class="section-body">We strive to be the collective voice for meaningful change in an industry with complex stakeholder relations, including students, tertiary institutions, the Department of Higher Education, NSFAS, municipalities, and private investors.</p>
+      <div style="margin-top:36px"><button class="btn-primary" onclick="navigate('about')">About PSHA <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
+    </div>
+    <div class="mission-right">
+      <div class="mission-card fade-up">
+        <div class="mission-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Advocacy &amp; Lobbying</h3>
+        <p>Engaging government, institutions and industry bodies to create policy environments that serve both students and providers of quality accommodation.</p>
+      </div>
+      <div class="mission-card fade-up">
+        <div class="mission-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+        <h3>Standards &amp; Accountability</h3>
+        <p>Driving formalisation and quality benchmarks across the sector to ensure students live in safe, well-maintained, and dignified environments.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pillars-wrap">
+    <div class="pillars-header">
+      <div>
+        <div class="section-label">What We Do</div>
+        <h2 class="section-h2">Built on four pillars</h2>
+      </div>
+      <button class="btn-ghost" onclick="navigate('about')">View All Initiatives</button>
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar-card fade-up" data-n="01">
+        <div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <h3>Affordable Accommodation</h3>
+        <p>Challenging structural barriers to make quality student housing financially accessible across all income brackets.</p>
+        <button class="pillar-link" onclick="navigate('about')">Learn more <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="pillar-card fade-up" data-n="02">
+        <div class="pillar-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <h3>Sustainability</h3>
+        <p>Promoting a balance between affordable, quality housing for students and healthy private sector investment returns.</p>
+        <button class="pillar-link" onclick="navigate('committees')">Learn more <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="pillar-card fade-up" data-n="03">
+        <div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <h3>Membership</h3>
+        <p>Uniting purpose-built accommodation providers under one credible and influential association for the benefit of the sector.</p>
+        <button class="pillar-link" onclick="navigate('membership')">Learn more <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="pillar-card fade-up" data-n="04">
+        <div class="pillar-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <h3>Training &amp; Committees</h3>
+        <p>Strengthening industry credibility through governance committees and professional development for member organisations.</p>
+        <button class="pillar-link" onclick="navigate('training')">Learn more <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="about-strip">
+    <div class="about-img"></div>
+    <div class="about-content fade-up">
+      <div class="section-label">About PSHA</div>
+      <h2 class="section-h2">Solving the student housing shortage</h2>
+      <p class="section-body" style="margin-bottom:36px">At the heart of the Association is our effort to offer a solution to the desperate shortage of student housing in South Africa. The PSHA currently represents private student housing providers of nearly 50 000 beds across the country.</p>
+      <button class="btn-primary" onclick="navigate('about')">About Us <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
     </div>
   </div>
-</div>
 
-<!-- MEMBERSHIP -->
-<section class="membership">
-  <div class="section-label">Join the Association</div>
-  <h2 class="section-h2">Membership designed for the sector</h2>
-  <p class="section-body">PSHA membership is available for purpose-built accommodation providers who want to participate in shaping the future of student housing in South Africa.</p>
-  <div class="membership-cards">
-    <div class="mem-card fade-up">
-      <div class="mem-icon">
-        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-      </div>
-      <h3>Accommodation Providers</h3>
-      <p>Purpose-built private student accommodation operators looking to professionalise and gain a collective industry voice.</p>
-      <a href="#">Join Now <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-    </div>
-    <div class="mem-card featured fade-up">
-      <div class="mem-icon">
-        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      </div>
-      <h3>Associate Members</h3>
-      <p>Service providers, legal firms, financial institutions and other stakeholders who support the student housing ecosystem.</p>
-      <a href="#">Get Involved <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-    </div>
-    <div class="mem-card fade-up">
-      <div class="mem-icon">
-        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      </div>
-      <h3>Institutional Partners</h3>
-      <p>Universities, colleges, municipalities and government bodies committed to improving the student accommodation landscape.</p>
-      <a href="#">Partner With Us <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-    </div>
+  <div class="cta-banner">
+    <h2>Ready to shape the future of <em>student housing</em> in South Africa?</h2>
+    <button class="btn-white" onclick="navigate('contact')">Contact Us <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
   </div>
-</section>
 
-<!-- CTA BANNER -->
-<div class="cta-banner">
-  <h2>Ready to shape the future of <em>student housing</em> in South Africa?</h2>
-  <a href="#" class="btn-white">
-    Contact Us
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-  </a>
-</div>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <a class="logo" href="#">
-        <div class="logo-badge">
-          <svg viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo" onclick="navigate('home')" style="margin-bottom:16px">
+          <div class="logo-badge"><svg viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+          PSHA
         </div>
-        PSHA
-      </a>
-      <p>The Private Student Housing Association — an independent non-profit advocating for the South African private student accommodation sector.</p>
+        <p>The Private Student Housing Association — an independent non-profit advocating for the South African private student accommodation sector.</p>
+        <a class="linkedin-btn" href="https://www.linkedin.com/company/pshasa/" target="_blank"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg> LinkedIn</a>
+      </div>
+      <div class="footer-col">
+        <h4>Organisation</h4>
+        <ul>
+          <li><button onclick="navigate('home')">Home</button></li>
+          <li><button onclick="navigate('about')">About Us</button></li>
+          <li><button onclick="navigate('membership')">Membership</button></li>
+          <li><button onclick="navigate('committees')">Committees</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><button onclick="navigate('media')">Media Releases</button></li>
+          <li><button onclick="navigate('training')">Training</button></li>
+          <li><button onclick="navigate('about')">Publications</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><button onclick="navigate('contact')">Contact Us</button></li>
+          <li><button onclick="navigate('membership')">Join PSHA</button></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-col">
-      <h4>Organisation</h4>
-      <ul>
-        <li><a href="#">Home</a></li>
-        <li><a href="#">About Us</a></li>
-        <li><a href="#">Membership</a></li>
-        <li><a href="#">Committees</a></li>
-      </ul>
+    <div class="footer-bottom">
+      <span>© 2026 PSHA — Private Student Housing Association · NPC Reg. 2019/103777/08</span>
+      <span><a href="mailto:membership@psha.org.za" style="color:var(--accent-light)">membership@psha.org.za</a></span>
     </div>
-    <div class="footer-col">
-      <h4>Resources</h4>
-      <ul>
-        <li><a href="#">Media Releases</a></li>
-        <li><a href="#">Publications</a></li>
-        <li><a href="#">Training</a></li>
-        <li><a href="#">Industry News</a></li>
-      </ul>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════ ABOUT ═══ -->
+<div class="page" id="page-about">
+  <div class="page-hero">
+    <div class="section-label">Who We Are</div>
+    <h1>About PSHA</h1>
+    <p>At the heart of the Association is our effort to offer a solution to the desperate shortage of student housing in South Africa.</p>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-text fade-up">
+      <h3>Our Mission</h3>
+      <p>The PSHA is an independent, non-profit organisation established for stakeholders in the South African private student accommodation sector, aimed at advocacy and lobbying. We currently represent private student housing providers of nearly 50 000 beds across South Africa.</p>
+      <p>Key stakeholders include developers, owners, operators, students, tertiary institutions, the Department of Higher Education and Training (DHET), the National Treasury, NSFAS, and various municipalities. We aim to maintain strong relationships with all stakeholders to ensure transparent and meaningful communication.</p>
+      <h3>Norms &amp; Standards</h3>
+      <p>Our members' purpose-built accommodation complies with the Ministerial Policy on the Minimum Norms and Standards for Student Housing at Public Universities, as determined by the DHET. We believe there is a need for a standard accommodation grading system agreed to by all stakeholders, aligned to these Norms and Standards and the accreditation policies of tertiary institutions.</p>
+      <h3>Tax &amp; NSFAS Reform</h3>
+      <p>Working towards progressive tax and related instruments (VAT, Urban Development Zone tax incentive, and property rates) that improve student affordability are key objectives for the PSHA. A streamlined NSFAS payment approach and standardisation of accommodation rates across universities form part of our formalisation efforts.</p>
+      <button class="btn-primary" onclick="navigate('contact')" style="margin-top:8px">Get in Touch <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="footer-col">
-      <h4>Contact</h4>
-      <ul>
-        <li><a href="#">Contact Us</a></li>
-        <li><a href="#">Join PSHA</a></li>
-        <li><a href="#">Become a Partner</a></li>
-      </ul>
+    <div class="fade-up" style="display:flex;flex-direction:column;gap:24px">
+      <div style="border-radius:20px;overflow:hidden;height:300px"><img src="https://images.unsplash.com/photo-1571086570979-41099a5f86c3?w=700&q=80" style="width:100%;height:100%;object-fit:cover" alt="Student accommodation"></div>
+      <div style="background:var(--ink);border-radius:20px;padding:36px;color:white">
+        <div class="section-label" style="color:var(--accent-light)">Contact</div>
+        <p style="font-size:.95rem;line-height:1.75;color:rgba(255,255,255,.65);margin-bottom:16px">For membership and general enquiries:</p>
+        <a href="mailto:membership@psha.org.za" style="color:var(--accent-light);font-weight:600;font-size:1rem">membership@psha.org.za</a>
+      </div>
     </div>
   </div>
-  <div class="footer-bottom">
-    <span>© 2026 PSHA — Private Student Housing Association</span>
-    <span>Built with purpose for South African student housing</span>
+
+  <div class="norms-strip">
+    <div class="fade-up">
+      <div class="section-label" style="color:var(--accent-light)">Our Standards</div>
+      <h2 class="section-h2" style="color:white">Compliant with Ministerial Policy</h2>
+      <p class="section-body" style="color:rgba(255,255,255,.58);margin-bottom:32px">PSHA member accommodation complies with the Ministerial Policy on the Minimum Norms and Standards for Student Housing at Public Universities. We lobby to ensure these standards are realistic, practical, and beneficial for all parties.</p>
+      <button class="btn-primary" onclick="navigate('contact')">Contact Us</button>
+    </div>
+    <div class="norms-img fade-up">
+      <img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=700&q=80" alt="Student housing" style="width:100%;height:100%;object-fit:cover;filter:brightness(.75)">
+    </div>
   </div>
-</footer>
+
+  <div class="directors-section">
+    <div style="padding-top:80px">
+      <div class="section-label">Leadership</div>
+      <h2 class="section-h2">PSHA Directors &amp; CEO</h2>
+    </div>
+    <div class="directors-grid">
+      <div class="director-card fade-up">
+        <div class="director-avatar">N</div>
+        <h4>Ndumiso Davidson</h4>
+        <p>PSHA Chairman and CEO of Student Living Asset Management (SLAM)</p>
+      </div>
+      <div class="director-card fade-up">
+        <div class="director-avatar">C</div>
+        <h4>Craig McMurray</h4>
+        <p>PSHA Director, Chair of the Governance Risk and Compliance Committee, and CEO of Respublica</p>
+      </div>
+      <div class="director-card fade-up">
+        <div class="director-avatar">J</div>
+        <h4>Johan Janse Van Vuuren</h4>
+        <p>Director and Chair of the Finance Committee, Executive Head of Student Accommodation at Eris Property Group</p>
+      </div>
+      <div class="director-card fade-up">
+        <div class="director-avatar">G</div>
+        <h4>George Comitis</h4>
+        <p>PSHA Director and Director at Park Central Lifestyle</p>
+      </div>
+      <div class="director-card fade-up">
+        <div class="director-avatar">N</div>
+        <h4>Nicolaas Erasmus</h4>
+        <p>Founding Member and PSHA Director</p>
+      </div>
+      <div class="director-card fade-up">
+        <div class="director-avatar">P</div>
+        <h4>Pieter Feenstra</h4>
+        <p>PSHA Director and CEO of Feenstra Group</p>
+      </div>
+      <div class="director-card fade-up">
+        <div class="director-avatar">G</div>
+        <h4>George Muchanya</h4>
+        <p>Elective Board Member and Head of Growthpoint Investment Partners</p>
+      </div>
+      <div class="director-card fade-up">
+        <div class="director-avatar">J</div>
+        <h4>Johan Wheeler</h4>
+        <p>Elective Board Member and CFO at South Point Management Services</p>
+      </div>
+      <div class="director-card fade-up" style="border-color:var(--accent)">
+        <div class="director-avatar" style="background:var(--ink)">K</div>
+        <h4>Kagisho Mamabolo</h4>
+        <p>CEO and Board Secretary — representing management</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <h2>Questions about PSHA? <em>We'd love to hear from you.</em></h2>
+    <button class="btn-white" onclick="navigate('contact')">Contact Us <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo" onclick="navigate('home')" style="margin-bottom:16px"><div class="logo-badge"><svg viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>PSHA</div>
+        <p>The Private Student Housing Association — an independent non-profit advocating for the South African private student accommodation sector.</p>
+      </div>
+      <div class="footer-col"><h4>Organisation</h4><ul><li><button onclick="navigate('home')">Home</button></li><li><button onclick="navigate('about')">About Us</button></li><li><button onclick="navigate('membership')">Membership</button></li><li><button onclick="navigate('committees')">Committees</button></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><button onclick="navigate('media')">Media Releases</button></li><li><button onclick="navigate('training')">Training</button></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><button onclick="navigate('contact')">Contact Us</button></li><li><button onclick="navigate('membership')">Join PSHA</button></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 PSHA · NPC Reg. 2019/103777/08</span><span><a href="mailto:membership@psha.org.za" style="color:var(--accent-light)">membership@psha.org.za</a></span></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════ MEMBERSHIP ═══ -->
+<div class="page" id="page-membership">
+  <div class="page-hero">
+    <div class="section-label">Join the Association</div>
+    <h1>Membership</h1>
+    <p>PSHA membership is available to purpose-built student accommodation providers across South Africa.</p>
+  </div>
+
+  <div class="benefits-section">
+    <div class="section-label">Why Join</div>
+    <h2 class="section-h2">Membership benefits</h2>
+    <div class="benefits-grid">
+      <div class="benefit-item fade-up">
+        <div class="benefit-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h4>Stakeholder Relationships</h4><p>Maintain strong relationships with key stakeholders and raise matters of importance for collective industry discussion and resolution.</p></div>
+      </div>
+      <div class="benefit-item fade-up">
+        <div class="benefit-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h4>Grading System</h4><p>Work towards a standard accommodation grading system aligned to realistic Norms and Standards and a streamlined NSFAS payment approach.</p></div>
+      </div>
+      <div class="benefit-item fade-up">
+        <div class="benefit-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h4>Tax Lobbying</h4><p>Benefit from lobbying efforts for progressive tax instruments — VAT, Urban Development Zone tax incentives and favourable municipal charges.</p></div>
+      </div>
+      <div class="benefit-item fade-up">
+        <div class="benefit-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h4>Exclusive Research</h4><p>Access exclusive industry research, good practice guides and data applicable to your organisation.</p></div>
+      </div>
+      <div class="benefit-item fade-up">
+        <div class="benefit-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h4>Training &amp; Development</h4><p>Exclusive partnership with the SA Chapter of ACUHO-I for professional training and development offerings for your team.</p></div>
+      </div>
+      <div class="benefit-item fade-up">
+        <div class="benefit-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h4>Members-Only Portal</h4><p>Access the exclusive Members Only section of the PSHA website, kept up-to-date with communication elements and industry sources.</p></div>
+      </div>
+      <div class="benefit-item fade-up">
+        <div class="benefit-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h4>Accountability Standards</h4><p>Improve accountability across PSHA members to uphold standards and sustain the image and perception of the industry.</p></div>
+      </div>
+      <div class="benefit-item fade-up">
+        <div class="benefit-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h4>Collective Voice</h4><p>Benefit from a unified industry voice when engaging with government, NSFAS, DHET and tertiary institutions on matters affecting your business.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fees-section">
+    <div class="section-label">Membership Categories</div>
+    <h2 class="section-h2">Choose your membership</h2>
+    <p class="section-body" style="margin-bottom:0">Fees quoted exclusive of VAT. Members are responsible for annual membership fees to cover the operating budget of the PSHA.</p>
+    <div class="fees-cards">
+      <div class="fee-card fade-up">
+        <div style="width:52px;height:52px;background:rgba(32,182,196,.1);border-radius:12px;display:grid;place-items:center;margin-bottom:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <h3>Accommodation Providers</h3>
+        <p>Purpose-built private student accommodation operators. The primary PSHA membership category for housing providers.</p>
+        <button class="btn-primary" onclick="navigate('contact')">Apply Now</button>
+      </div>
+      <div class="fee-card featured fade-up">
+        <div style="width:52px;height:52px;background:rgba(255,255,255,.1);border-radius:12px;display:grid;place-items:center;margin-bottom:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <h3>Associate Members</h3>
+        <p>Service providers, legal firms, financial institutions and other stakeholders who support the student housing ecosystem.</p>
+        <button class="btn-primary" onclick="navigate('contact')">Get Involved</button>
+      </div>
+      <div class="fee-card fade-up">
+        <div style="width:52px;height:52px;background:rgba(32,182,196,.1);border-radius:12px;display:grid;place-items:center;margin-bottom:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Stakeholder Members</h3>
+        <p>Universities, municipalities and government bodies committed to improving the student accommodation landscape. Subject to approval.</p>
+        <button class="btn-ghost" onclick="navigate('contact')">Enquire</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <h2>Ready to join? <em>Apply for membership today.</em></h2>
+    <button class="btn-white" onclick="navigate('contact')">Apply Now <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="logo" onclick="navigate('home')" style="margin-bottom:16px"><div class="logo-badge"><svg viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>PSHA</div><p>The Private Student Housing Association — an independent non-profit advocating for the South African private student accommodation sector.</p></div>
+      <div class="footer-col"><h4>Organisation</h4><ul><li><button onclick="navigate('home')">Home</button></li><li><button onclick="navigate('about')">About Us</button></li><li><button onclick="navigate('membership')">Membership</button></li><li><button onclick="navigate('committees')">Committees</button></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><button onclick="navigate('media')">Media Releases</button></li><li><button onclick="navigate('training')">Training</button></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><button onclick="navigate('contact')">Contact Us</button></li><li><button onclick="navigate('membership')">Join PSHA</button></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 PSHA · NPC Reg. 2019/103777/08</span><span><a href="mailto:membership@psha.org.za" style="color:var(--accent-light)">membership@psha.org.za</a></span></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════ TRAINING ═══ -->
+<div class="page" id="page-training">
+  <div class="page-hero">
+    <div class="section-label">Professional Development</div>
+    <h1>Training</h1>
+    <p>Training and development offerings for PSHA members play a significant part in strengthening credibility across the industry.</p>
+  </div>
+
+  <div class="training-content">
+    <div class="training-text fade-up">
+      <h3>Our Training Programme</h3>
+      <p>Training and development offerings for PSHA members plays a significant part in strengthening credibility across the industry. A partnership agreement was concluded with the SA chapter of the Association of Colleges and University Housing Officers (ACUHO-I SAC) to work collectively on focus areas, including training.</p>
+      <p>This partnership brings internationally recognised best practices in student housing management to South African accommodation providers, elevating the professionalism and quality of services offered to students.</p>
+      <h3>Development Portal</h3>
+      <p>The PSHA is also considering the establishment of a web-based development portal for smaller accommodation providers that aren't PSHA members. This could include support in the form of templates for typical business processes and even the provision of mentorship.</p>
+      <p>The portal aims to uplift the broader student accommodation ecosystem, recognising that improved standards across the board benefit all stakeholders — most importantly, the students themselves.</p>
+      <h3>Become a Member to Access Training</h3>
+      <p>Full access to PSHA training and development programmes is exclusively available to PSHA members. Join today to unlock professional development opportunities for your team.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:24px">
+        <button class="btn-primary" onclick="navigate('membership')">Join PSHA <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <button class="btn-ghost" onclick="navigate('contact')">Enquire About Training</button>
+      </div>
+    </div>
+    <div class="training-sidebar">
+      <div class="sidebar-card fade-up">
+        <h4>Training Partner</h4>
+        <p>Exclusively partnered with the South African chapter of the Association of Colleges and University Housing Officers.</p>
+        <div class="partner-badge">
+          <p>Official Partner</p>
+          <span>ACUHO-I SAC</span>
+        </div>
+      </div>
+      <div class="sidebar-card fade-up">
+        <h4>Access Training</h4>
+        <p>Training is available exclusively to PSHA members. Not a member yet?</p>
+        <button class="btn-primary" onclick="navigate('membership')" style="width:100%;justify-content:center">Join PSHA</button>
+      </div>
+      <div class="sidebar-card fade-up">
+        <h4>More Information</h4>
+        <p>For training enquiries, get in touch with the PSHA team.</p>
+        <button class="btn-ghost" onclick="navigate('contact')" style="width:100%;justify-content:center">Contact Us</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <h2>Strengthen your team through <em>professional development.</em></h2>
+    <button class="btn-white" onclick="navigate('membership')">Become a Member <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="logo" onclick="navigate('home')" style="margin-bottom:16px"><div class="logo-badge"><svg viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>PSHA</div><p>The Private Student Housing Association — an independent non-profit.</p></div>
+      <div class="footer-col"><h4>Organisation</h4><ul><li><button onclick="navigate('home')">Home</button></li><li><button onclick="navigate('about')">About Us</button></li><li><button onclick="navigate('membership')">Membership</button></li><li><button onclick="navigate('committees')">Committees</button></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><button onclick="navigate('media')">Media Releases</button></li><li><button onclick="navigate('training')">Training</button></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><button onclick="navigate('contact')">Contact Us</button></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 PSHA · NPC Reg. 2019/103777/08</span><span><a href="mailto:membership@psha.org.za" style="color:var(--accent-light)">membership@psha.org.za</a></span></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════ COMMITTEES ═══ -->
+<div class="page" id="page-committees">
+  <div class="page-hero">
+    <div class="section-label">Governance</div>
+    <h1>Committees</h1>
+    <p>In terms of the Association's Memorandum, the Directors may appoint any number of Board Committees and delegate matters to such committees.</p>
+  </div>
+
+  <div class="committees-grid">
+    <div class="committee-card fade-up">
+      <div style="width:52px;height:52px;background:rgba(32,182,196,.1);border-radius:12px;display:grid;place-items:center;margin-bottom:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+      <h3>Accreditation Committee</h3>
+      <p>This Committee consists of between five and nine members, as nominated by PSHA members. It provides assistance to the Board in strengthening transparent and strategic relationships with NSFAS, DHET, academic institutions, and collectives such as the Dean of Students' Forum and Universities South Africa (USAf).</p>
+      <div class="committee-objectives">
+        <h4>Key Objectives</h4>
+        <ul>
+          <li>A sustainable student accommodation sector</li>
+          <li>Optimise benefit to PSHA members' business</li>
+          <li>Reduce accreditation time, cost and process requirements</li>
+          <li>Categorise accommodation quality and differentiation</li>
+          <li>Instil impartiality and fairness</li>
+        </ul>
+      </div>
+    </div>
+    <div class="committee-card fade-up">
+      <div style="width:52px;height:52px;background:rgba(32,182,196,.1);border-radius:12px;display:grid;place-items:center;margin-bottom:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <h3>Norms and Standards Committee</h3>
+      <p>This Committee consists of between five and nine members, as nominated by PSHA members. It provides assistance to the Board in investigating the feasibility of introducing an independent PSHA grading system based on realistic norms and standards — incorporating purpose-built accommodation, student life services, and accommodation location dimensions.</p>
+      <div class="committee-objectives">
+        <h4>Key Objectives</h4>
+        <ul>
+          <li>A sustainable student accommodation sector</li>
+          <li>Alignment with practical realities of design and affordability</li>
+          <li>Optimise benefit to PSHA members' business</li>
+          <li>Reduce time, cost and process requirements</li>
+          <li>Categorise accommodation quality and differentiation</li>
+          <li>Instil impartiality and fairness into policies and processes</li>
+        </ul>
+      </div>
+    </div>
+    <div class="committee-card fade-up">
+      <div style="width:52px;height:52px;background:rgba(32,182,196,.1);border-radius:12px;display:grid;place-items:center;margin-bottom:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg></div>
+      <h3>Governance, Risk &amp; Compliance</h3>
+      <p>Chaired by Craig McMurray (CEO of Respublica), this committee oversees the Association's governance framework, risk management practices, and compliance with applicable legislation and regulatory requirements.</p>
+      <div class="committee-objectives">
+        <h4>Key Objectives</h4>
+        <ul>
+          <li>Sound governance across the Association</li>
+          <li>Risk identification and mitigation</li>
+          <li>Regulatory compliance and reporting</li>
+          <li>Ethical standards across membership</li>
+        </ul>
+      </div>
+    </div>
+    <div class="committee-card fade-up">
+      <div style="width:52px;height:52px;background:rgba(32,182,196,.1);border-radius:12px;display:grid;place-items:center;margin-bottom:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+      <h3>Finance Committee</h3>
+      <p>Chaired by Johan Janse Van Vuuren (Executive Head of Student Accommodation at Eris Property Group), this committee is responsible for overseeing the financial health, budgeting, and sustainability of the Association.</p>
+      <div class="committee-objectives">
+        <h4>Key Objectives</h4>
+        <ul>
+          <li>Annual budget oversight and approval</li>
+          <li>Financial reporting to the Board</li>
+          <li>Membership fee structures and collection</li>
+          <li>Long-term financial sustainability</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sustainability-strip">
+    <h2>Promoting a formalised and vibrant student accommodation sector</h2>
+    <p>Our objective is to promote a sector that offers a sustainable balance between affordable, convenient, safe, well-located and good quality accommodation for students, and healthy private sector investment opportunities.</p>
+    <button class="btn-white" onclick="navigate('contact')">Contact Us <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="logo" onclick="navigate('home')" style="margin-bottom:16px"><div class="logo-badge"><svg viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>PSHA</div><p>The Private Student Housing Association — an independent non-profit.</p></div>
+      <div class="footer-col"><h4>Organisation</h4><ul><li><button onclick="navigate('home')">Home</button></li><li><button onclick="navigate('about')">About Us</button></li><li><button onclick="navigate('membership')">Membership</button></li><li><button onclick="navigate('committees')">Committees</button></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><button onclick="navigate('media')">Media Releases</button></li><li><button onclick="navigate('training')">Training</button></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><button onclick="navigate('contact')">Contact Us</button></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 PSHA · NPC Reg. 2019/103777/08</span><span><a href="mailto:membership@psha.org.za" style="color:var(--accent-light)">membership@psha.org.za</a></span></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════ MEDIA ═══ -->
+<div class="page" id="page-media">
+  <div class="page-hero">
+    <div class="section-label">Press &amp; News</div>
+    <h1>Media Release</h1>
+    <p>The latest news, press releases, and industry updates from the Private Student Housing Association.</p>
+  </div>
+
+  <div class="media-grid">
+    <div class="media-card fade-up">
+      <div class="media-thumb" style="background:linear-gradient(135deg,#1a3a4a,#0f1114)">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <div class="media-thumb-overlay"><svg viewBox="0 0 24 24" width="40" height="40"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+      </div>
+      <div class="media-card-body">
+        <div class="section-label">Video Release</div>
+        <h3>PSHA Statement on Student Accommodation — January 2025</h3>
+        <p>PSHA addresses key challenges facing the private student accommodation sector in South Africa.</p>
+      </div>
+    </div>
+    <div class="media-card fade-up">
+      <div class="media-thumb" style="background:linear-gradient(135deg,#1a2a3a,#0f1114)">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <div class="media-thumb-overlay"><svg viewBox="0 0 24 24" width="40" height="40"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+      </div>
+      <div class="media-card-body">
+        <div class="section-label">Video Release</div>
+        <h3>NSFAS Payment Challenges — Industry Response</h3>
+        <p>PSHA unpacks the ongoing NSFAS payment delays and their impact on private student accommodation providers.</p>
+      </div>
+    </div>
+    <div class="media-card fade-up">
+      <div class="media-thumb" style="background:linear-gradient(135deg,#1a1a3a,#0f1114)">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <div class="media-thumb-overlay"><svg viewBox="0 0 24 24" width="40" height="40"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+      </div>
+      <div class="media-card-body">
+        <div class="section-label">Video Release</div>
+        <h3>Student Housing Shortage — The Path Forward</h3>
+        <p>A discussion on sustainable solutions to the chronic shortage of quality student housing across South Africa.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="media-statement">
+    <div class="media-statement-box fade-up">
+      <div class="quote-icon"><svg viewBox="0 0 24 24"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg></div>
+      <p>There is a need for a standard accommodation grading system agreed to by all stakeholders and aligned to the Norms and Standards and the accreditation policies of tertiary institutions.</p>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <h2>Media enquiries? <em>Get in touch with our team.</em></h2>
+    <button class="btn-white" onclick="navigate('contact')">Contact Media Team <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="logo" onclick="navigate('home')" style="margin-bottom:16px"><div class="logo-badge"><svg viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>PSHA</div><p>The Private Student Housing Association — an independent non-profit.</p></div>
+      <div class="footer-col"><h4>Organisation</h4><ul><li><button onclick="navigate('home')">Home</button></li><li><button onclick="navigate('about')">About Us</button></li><li><button onclick="navigate('membership')">Membership</button></li><li><button onclick="navigate('committees')">Committees</button></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><button onclick="navigate('media')">Media Releases</button></li><li><button onclick="navigate('training')">Training</button></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><button onclick="navigate('contact')">Contact Us</button></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 PSHA · NPC Reg. 2019/103777/08</span><span><a href="mailto:media@psha.org.za" style="color:var(--accent-light)">media@psha.org.za</a></span></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════ CONTACT ═══ -->
+<div class="page" id="page-contact">
+  <div class="contact-layout">
+    <div class="contact-left">
+      <div class="section-label">Get In Touch</div>
+      <h2>We'd love to hear from you</h2>
+      <div class="contact-detail">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div>
+          <h4>Address</h4>
+          <p>Silver Stream Business Park, Building 1<br>10 Muswell Rd S, Bryanston<br>Johannesburg, 2191</p>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div>
+          <h4>Email</h4>
+          <a href="mailto:media@psha.org.za">media@psha.org.za</a><br>
+          <a href="mailto:membership@psha.org.za">membership@psha.org.za</a>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></div>
+        <div>
+          <h4>LinkedIn</h4>
+          <a href="https://www.linkedin.com/company/pshasa/" target="_blank">PSHA on LinkedIn</a>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg></div>
+        <div>
+          <h4>Registration</h4>
+          <p>Non-Profit Company<br>Reg. No. 2019/103777/08</p>
+        </div>
+      </div>
+    </div>
+    <div class="contact-right">
+      <h3>Send us a message</h3>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="Jane"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Smith"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="jane@company.co.za"></div>
+      <div class="form-group"><label>Organisation</label><input type="text" placeholder="Your company or institution"></div>
+      <div class="form-group">
+        <label>Enquiry Type</label>
+        <select>
+          <option value="">Select a topic...</option>
+          <option>Membership Application</option>
+          <option>General Enquiry</option>
+          <option>Media &amp; Press</option>
+          <option>Training</option>
+          <option>Committee Matters</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Tell us how we can help..."></textarea></div>
+      <button class="btn-primary" onclick="submitForm()" style="width:100%;justify-content:center;padding:16px">Send Message <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      <div class="form-success" id="formSuccess">✓ Thank you! Your message has been sent. We'll be in touch shortly.</div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="logo" onclick="navigate('home')" style="margin-bottom:16px"><div class="logo-badge"><svg viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>PSHA</div><p>The Private Student Housing Association — an independent non-profit.</p></div>
+      <div class="footer-col"><h4>Organisation</h4><ul><li><button onclick="navigate('home')">Home</button></li><li><button onclick="navigate('about')">About Us</button></li><li><button onclick="navigate('membership')">Membership</button></li><li><button onclick="navigate('committees')">Committees</button></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><button onclick="navigate('media')">Media Releases</button></li><li><button onclick="navigate('training')">Training</button></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><button onclick="navigate('contact')">Contact Us</button></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 PSHA · NPC Reg. 2019/103777/08</span><span><a href="mailto:membership@psha.org.za" style="color:var(--accent-light)">membership@psha.org.za</a></span></div>
+  </footer>
+</div>
 
 <script>
-  // Navbar scroll effect
-  const navbar = document.getElementById('navbar');
-  window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 20);
-  });
+const pages = ['home','about','membership','training','committees','media','contact'];
 
-  // Fade-up on scroll
+function navigate(page) {
+  // Hide all pages
+  pages.forEach(p => {
+    document.getElementById('page-'+p).classList.remove('active');
+    const navBtn = document.getElementById('nav-'+p);
+    if(navBtn) navBtn.classList.remove('active');
+  });
+  // Show target page
+  document.getElementById('page-'+page).classList.add('active');
+  const navBtn = document.getElementById('nav-'+page);
+  if(navBtn) navBtn.classList.add('active');
+  // Scroll to top
+  window.scrollTo({top:0,behavior:'instant'});
+  // Trigger fade-up animations
+  setTimeout(initFadeUps, 50);
+}
+
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// Navbar scroll shadow
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// Fade-up observer
+function initFadeUps() {
+  const els = document.querySelectorAll('.page.active .fade-up:not(.visible)');
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
+      if(entry.isIntersecting) {
         setTimeout(() => entry.target.classList.add('visible'), i * 80);
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, {threshold: 0.1});
+  els.forEach(el => observer.observe(el));
+}
 
-  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+function submitForm() {
+  const success = document.getElementById('formSuccess');
+  success.style.display = 'block';
+  setTimeout(() => { success.style.display = 'none'; }, 5000);
+}
+
+// Init
+initFadeUps();
 </script>
 </body>
 </html>
